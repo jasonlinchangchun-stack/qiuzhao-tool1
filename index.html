@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>求职竞争力评估 | HIGHMARK CAREER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#0a0a0a;--card:#161616;--border:#2a2a2a;--accent:#3b82f6;--text:#fafafa;--muted:#888;--success:#10b981;--warning:#f59e0b;--danger:#ef4444}
+        body{font-family:'Inter','Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+        .container{max-width:680px;margin:0 auto;padding:80px 20px 60px}
+        header{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 24px;background:rgba(10,10,10,0.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+        .logo{font-size:18px;font-weight:800;letter-spacing:2px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .section{display:none;animation:fadeIn 0.4s ease}
+        .section.active{display:block}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+        
+        .hero{text-align:center;padding:60px 0}
+        .hero h1{font-size:clamp(28px,5vw,40px);font-weight:700;margin-bottom:16px;line-height:1.3}
+        .hero h1 span{background:linear-gradient(135deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .hero p{color:var(--muted);margin-bottom:40px;font-size:16px}
+        
+        .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;margin-bottom:20px}
+        .step-label{font-size:12px;color:var(--accent);letter-spacing:1px;margin-bottom:12px}
+        .card h2{font-size:20px;margin-bottom:8px}
+        .card .desc{font-size:14px;color:var(--muted);margin-bottom:24px}
+        
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;font-size:15px;font-weight:600;border:none;border-radius:10px;cursor:pointer;transition:all 0.2s}
+        .btn-primary{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(59,130,246,0.3)}
+        .btn-ghost{background:transparent;color:var(--muted);padding:14px 16px}
+        .btn-ghost:hover{color:var(--text)}
+        
+        select,textarea{width:100%;padding:14px 16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:15px;font-family:inherit;margin-bottom:16px}
+        select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+        textarea{min-height:160px;resize:vertical}
+        label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+        
+        .options{display:flex;flex-direction:column;gap:10px}
+        .option{display:flex;align-items:center;gap:14px;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all 0.2s}
+        .option:hover{border-color:var(--accent)}
+        .option.selected{border-color:var(--accent);background:rgba(59,130,246,0.1)}
+        .option-dot{width:18px;height:18px;border:2px solid var(--border);border-radius:50%;flex-shrink:0}
+        .option.selected .option-dot{border-color:var(--accent);background:var(--accent)}
+        .option-text{font-size:14px}
+        .option-text span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+        
+        .nav{display:flex;justify-content:space-between;margin-top:32px}
+        .progress{height:3px;background:var(--border);border-radius:2px;margin-bottom:32px;overflow:hidden}
+        .progress-bar{height:100%;background:linear-gradient(90deg,#3b82f6,#8b5cf6);transition:width 0.4s}
+        
+        .report{background:var(--card);border-radius:20px;overflow:hidden}
+        .report-header{background:linear-gradient(135deg,#3b82f6,#8b5cf6);padding:40px 32px;text-align:center}
+        .report-header .logo{font-size:14px;margin-bottom:20px;-webkit-text-fill-color:#fff;opacity:0.9}
+        .score-circle{width:120px;height:120px;margin:0 auto 16px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:800}
+        .report-header h2{font-size:20px;margin-bottom:8px}
+        .report-header p{font-size:14px;opacity:0.85}
+        
+        .report-body{padding:32px}
+        .report-section{margin-bottom:32px}
+        .report-section h3{font-size:14px;color:var(--muted);letter-spacing:1px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+        
+        .metric{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+        .metric:last-child{border-bottom:none}
+        .metric-icon{font-size:18px}
+        .metric-info{flex:1}
+        .metric-name{font-size:14px;margin-bottom:4px}
+        .metric-bar{height:5px;background:var(--border);border-radius:3px}
+        .metric-fill{height:100%;border-radius:3px}
+        .metric-fill.high{background:var(--success)}
+        .metric-fill.mid{background:var(--warning)}
+        .metric-fill.low{background:var(--danger)}
+        .metric-score{font-size:13px;color:var(--muted);min-width:45px;text-align:right}
+        
+        .verdict{background:var(--bg);border-radius:12px;padding:20px;margin-bottom:16px}
+        .verdict h4{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+        .verdict p{font-size:13px;color:var(--muted);line-height:1.8}
+        .verdict.critical{border-left:3px solid var(--danger)}
+        .verdict.critical h4{color:var(--danger)}
+        .verdict.warning{border-left:3px solid var(--warning)}
+        .verdict.warning h4{color:var(--warning)}
+        .verdict.tip{border-left:3px solid var(--success)}
+        .verdict.tip h4{color:var(--success)}
+        
+        .insight-box{background:linear-gradient(135deg,rgba(59,130,246,0.1),rgba(139,92,246,0.1));border:1px solid rgba(59,130,246,0.2);border-radius:12px;padding:20px;margin-top:24px}
+        .insight-box h4{font-size:15px;margin-bottom:10px}
+        .insight-box p{font-size:13px;color:var(--muted);line-height:1.7}
+        
+        .case-card{background:var(--bg);border-radius:12px;padding:20px;margin-bottom:12px;border-left:3px solid var(--success)}
+        .case-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+        .case-info{display:flex;align-items:center;gap:10px}
+        .case-avatar{width:36px;height:36px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+        .case-name{font-size:14px;font-weight:500}
+        .case-name span{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+        .case-tag{font-size:11px;padding:4px 8px;background:rgba(16,185,129,0.15);color:var(--success);border-radius:4px}
+        .case-body{font-size:13px;color:var(--muted);line-height:1.7}
+        .case-result{margin-top:10px;font-size:13px;color:var(--success)}
+        
+        .cta-box{background:linear-gradient(135deg,rgba(59,130,246,0.08),rgba(139,92,246,0.08));border:1px solid rgba(59,130,246,0.3);border-radius:16px;padding:28px;margin-top:32px;text-align:center}
+        .cta-box h4{font-size:17px;margin-bottom:12px}
+        .cta-box p{font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:20px}
+        .cta-steps{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:20px}
+        .cta-step{display:flex;align-items:center;gap:8px;font-size:14px}
+        .cta-step-num{width:24px;height:24px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+        
+        .report-footer{text-align:center;padding:24px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+        .download-btn{text-align:center;margin-top:24px}
+        
+        @media(max-width:600px){
+            .container{padding:70px 16px 40px}
+            .card,.report-body{padding:24px}
+            .cta-steps{flex-direction:column;align-items:center;gap:12px}
+        }
+    </style>
+</head>
+<body>
+    <header><div class="logo">HIGHMARK CAREER</div></header>
+    
+    <div class="container">
+        <!-- Hero -->
+        <div class="section active" id="s0">
+            <div class="hero">
+                <h1>你的简历<br>能拿到<span>什么Offer</span>？</h1>
+                <p>3分钟深度评估，找出求职短板</p>
+                <button class="btn btn-primary" onclick="go(1)">开始测评 →</button>
+            </div>
+        </div>
+        
+        <!-- Q1 -->
+        <div class="section" id="s1">
+            <div class="progress"><div class="progress-bar" style="width:16%"></div></div>
+            <div class="card">
+                <div class="step-label">STEP 1/6</div>
+                <h2>你的基本情况</h2>
+                <div class="desc">帮助我们提供精准评估</div>
+                <label>当前身份</label>
+                <select id="identity">
+                    <option value="">请选择</option>
+                    <option value="海外本科在读">海外本科在读</option>
+                    <option value="海外硕士在读">海外硕士在读</option>
+                    <option value="国内本科在读">国内本科在读</option>
+                    <option value="国内硕士在读">国内硕士在读</option>
+                    <option value="已毕业求职中">已毕业，求职中</option>
+                </select>
+                <label>目标地区</label>
+                <select id="region">
+                    <option value="">请选择</option>
+                    <option value="北上广深">北上广深</option>
+                    <option value="新一线">新一线城市</option>
+                    <option value="其他国内">其他国内城市</option>
+                    <option value="港新">香港/新加坡</option>
+                    <option value="欧美">欧美</option>
+                </select>
+                <label>目标行业</label>
+                <select id="industry">
+                    <option value="">请选择</option>
+                    <option value="互联网">互联网/科技</option>
+                    <option value="传媒">传媒/广告/公关</option>
+                    <option value="金融">金融/券商/银行</option>
+                    <option value="咨询">咨询</option>
+                    <option value="快消">快消/零售</option>
+                    <option value="国央企">国企/央企</option>
+                    <option value="四大">四大/财务</option>
+                    <option value="新能源">新能源/制造</option>
+                    <option value="其他">其他</option>
+                    <option value="不确定">还不确定</option>
+                </select>
+                <label>目标岗位</label>
+                <select id="job">
+                    <option value="">请选择</option>
+                    <option value="产品运营">产品/运营</option>
+                    <option value="市场营销">市场/营销/品牌</option>
+                    <option value="金融投研">金融/投研</option>
+                    <option value="咨询战略">咨询/战略</option>
+                    <option value="技术研发">技术/研发</option>
+                    <option value="内容传媒">内容/新媒体</option>
+                    <option value="人力行政">人力/行政</option>
+                    <option value="财务审计">财务/审计</option>
+                    <option value="销售商务">销售/商务</option>
+                    <option value="不确定">还不确定</option>
+                </select>
+            </div>
+            <div class="nav">
+                <button class="btn btn-ghost" onclick="go(0)">← 返回</button>
+                <button class="btn btn-primary" onclick="next(1)">继续 →</button>
+            </div>
+        </div>
+        
+        <!-- Q2 -->
+        <div class="section" id="s2">
+            <div class="progress"><div class="progress-bar" style="width:32%"></div></div>
+            <div class="card">
+                <div class="step-label">STEP 2/6</div>
+                <h2>你计划什么时候入职？</h2>
+                <div class="desc">这决定了你的准备窗口期</div>
+                <div class="options" id="timeline">
+                    <div class="option" onclick="sel(this,'timeline','3个月内')"><div class="option-dot"></div><div class="option-text">3个月内<span>时间紧迫</span></div></div>
+                    <div class="option" onclick="sel(this,'timeline','3-6个月')"><div class="option-dot"></div><div class="option-text">3-6个月<span>有一定时间</span></div></div>
+                    <div class="option" onclick="sel(this,'timeline','6-12个月')"><div class="option-dot"></div><div class="option-text">6-12个月<span>时间充足</span></div></div>
+                    <div class="option" onclick="sel(this,'timeline','1年以上')"><div class="option-dot"></div><div class="option-text">1年以上<span>提前规划</span></div></div>
+                </div>
+            </div>
+            <div class="nav">
+                <button class="btn btn-ghost" onclick="go(1)">← 上一步</button>
+                <button class="btn btn-primary" onclick="next(2)">继续 →</button>
+            </div>
+        </div>
+        
+        <!-- Q3 -->
+        <div class="section" id="s3">
+            <div class="progress"><div class="progress-bar" style="width:48%"></div></div>
+            <div class="card">
+                <div class="step-label">STEP 3/6</div>
+                <h2>你目前的实习经历</h2>
+                <div class="desc">如实选择</div>
+                <div class="options" id="exp">
+                    <div class="option" onclick="sel(this,'exp','无实习')"><div class="option-dot"></div><div class="option-text">没有实习经历<span>只有校内活动</span></div></div>
+                    <div class="option" onclick="sel(this,'exp','基础实习')"><div class="option-dot"></div><div class="option-text">1-2段基础实习<span>小公司或无关行业</span></div></div>
+                    <div class="option" onclick="sel(this,'exp','相关实习')"><div class="option-dot"></div><div class="option-text">1-2段相关实习<span>目标行业，知名度一般</span></div></div>
+                    <div class="option" onclick="sel(this,'exp','优质实习')"><div class="option-dot"></div><div class="option-text">2-3段优质实习<span>头部公司相关经历</span></div></div>
+                    <div class="option" onclick="sel(this,'exp','顶级实习')"><div class="option-dot"></div><div class="option-text">3段+顶级实习<span>大厂/头部券商等</span></div></div>
+                </div>
+            </div>
+            <div class="nav">
+                <button class="btn btn-ghost" onclick="go(2)">← 上一步</button>
+                <button class="btn btn-primary" onclick="next(3)">继续 →</button>
+            </div>
+        </div>
+        
+        <!-- Q4 -->
+        <div class="section" id="s4">
+            <div class="progress"><div class="progress-bar" style="width:64%"></div></div>
+            <div class="card">
+                <div class="step-label">STEP 4/6</div>
+                <h2>你做过哪些求职准备？</h2>
+                <div class="desc">可多选</div>
+                <div class="options" id="prep">
+                    <div class="option" onclick="toggle(this,'简历优化')"><div class="option-dot"></div><div class="option-text">认真优化过简历</div></div>
+                    <div class="option" onclick="toggle(this,'行为面试')"><div class="option-dot"></div><div class="option-text">准备过行为面试</div></div>
+                    <div class="option" onclick="toggle(this,'专业面试')"><div class="option-dot"></div><div class="option-text">练习过Case/专业面</div></div>
+                    <div class="option" onclick="toggle(this,'人脉积累')"><div class="option-dot"></div><div class="option-text">做过Networking</div></div>
+                    <div class="option" onclick="toggle(this,'投递岗位')"><div class="option-dot"></div><div class="option-text">投递过正式岗位</div></div>
+                    <div class="option" onclick="toggle(this,'参加面试')"><div class="option-dot"></div><div class="option-text">参加过正式面试</div></div>
+                </div>
+            </div>
+            <div class="nav">
+                <button class="btn btn-ghost" onclick="go(3)">← 上一步</button>
+                <button class="btn btn-primary" onclick="go(5)">继续 →</button>
+            </div>
+        </div>
+        
+        <!-- Q5 -->
+        <div class="section" id="s5">
+            <div class="progress"><div class="progress-bar" style="width:80%"></div></div>
+            <div class="card">
+                <div class="step-label">STEP 5/6</div>
+                <h2>你最大的困惑是？</h2>
+                <div class="desc">选1-2个最困扰你的</div>
+                <div class="options" id="pain">
+                    <div class="option" onclick="toggle(this,'方向迷茫')"><div class="option-dot"></div><div class="option-text">不知道适合什么方向<span>职业规划不清晰</span></div></div>
+                    <div class="option" onclick="toggle(this,'简历石沉大海')"><div class="option-dot"></div><div class="option-text">简历投递没回应<span>不知道问题在哪</span></div></div>
+                    <div class="option" onclick="toggle(this,'缺少机会')"><div class="option-dot"></div><div class="option-text">找不到好机会/内推<span>信息差太大</span></div></div>
+                    <div class="option" onclick="toggle(this,'面试挂掉')"><div class="option-dot"></div><div class="option-text">面试经常挂<span>不知道怎么答</span></div></div>
+                    <div class="option" onclick="toggle(this,'竞争焦虑')"><div class="option-dot"></div><div class="option-text">感觉竞争太激烈<span>背景不够硬</span></div></div>
+                </div>
+            </div>
+            <div class="nav">
+                <button class="btn btn-ghost" onclick="go(4)">← 上一步</button>
+                <button class="btn btn-primary" onclick="next(5)">继续 →</button>
+            </div>
+        </div>
+        
+        <!-- Q6 -->
+        <div class="section" id="s6">
+            <div class="progress"><div class="progress-bar" style="width:96%"></div></div>
+            <div class="card">
+                <div class="step-label">STEP 6/6</div>
+                <h2>粘贴你的简历内容（可选）</h2>
+                <div class="desc">获取更精准的诊断建议</div>
+                <textarea id="resume" placeholder="将简历内容复制粘贴到这里..."></textarea>
+            </div>
+            <div class="nav">
+                <button class="btn btn-ghost" onclick="go(5)">← 上一步</button>
+                <button class="btn btn-primary" onclick="genReport()">生成报告 →</button>
+            </div>
+        </div>
+        
+        <!-- Loading -->
+        <div class="section" id="sLoading">
+            <div style="text-align:center;padding:80px 0">
+                <div style="width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;margin:0 auto 20px;animation:spin 1s linear infinite"></div>
+                <p style="color:var(--muted)" id="loadText">正在分析...</p>
+            </div>
+            <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+        </div>
+        
+        <!-- Report -->
+        <div class="section" id="s7">
+            <div class="report" id="report">
+                <div class="report-header">
+                    <div class="logo">HIGHMARK CAREER</div>
+                    <div class="score-circle" id="rScore">72</div>
+                    <h2 id="rLevel">中等竞争力</h2>
+                    <p id="rSummary">具备基础条件，但存在明显短板</p>
+                </div>
+                
+                <div class="report-body">
+                    <!-- 维度评分 -->
+                    <div class="report-section">
+                        <h3>📊 竞争力雷达</h3>
+                        <div id="metrics">
+                            <div class="metric"><div class="metric-icon">🎓</div><div class="metric-info"><div class="metric-name">学历背景</div><div class="metric-bar"><div class="metric-fill high" style="width:75%"></div></div></div><div class="metric-score">75</div></div>
+                            <div class="metric"><div class="metric-icon">💼</div><div class="metric-info"><div class="metric-name">实习经历</div><div class="metric-bar"><div class="metric-fill mid" style="width:55%"></div></div></div><div class="metric-score">55</div></div>
+                            <div class="metric"><div class="metric-icon">🎯</div><div class="metric-info"><div class="metric-name">行业匹配度</div><div class="metric-bar"><div class="metric-fill mid" style="width:60%"></div></div></div><div class="metric-score">60</div></div>
+                            <div class="metric"><div class="metric-icon">📝</div><div class="metric-info"><div class="metric-name">简历质量</div><div class="metric-bar"><div class="metric-fill low" style="width:45%"></div></div></div><div class="metric-score">45</div></div>
+                            <div class="metric"><div class="metric-icon">🗣️</div><div class="metric-info"><div class="metric-name">面试准备</div><div class="metric-bar"><div class="metric-fill low" style="width:40%"></div></div></div><div class="metric-score">40</div></div>
+                            <div class="metric"><div class="metric-icon">⏰</div><div class="metric-info"><div class="metric-name">时间规划</div><div class="metric-bar"><div class="metric-fill mid" style="width:65%"></div></div></div><div class="metric-score">65</div></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 犀利点评 -->
+                    <div class="report-section">
+                        <h3>🔍 一针见血的诊断</h3>
+                        <div id="verdicts"></div>
+                    </div>
+                    
+                    <!-- 行业洞察 -->
+                    <div class="insight-box">
+                        <h4>💎 <span id="indName">互联网</span>行业真相</h4>
+                        <p id="indInsight"></p>
+                    </div>
+                    
+                    <!-- 相似案例 -->
+                    <div class="report-section" style="margin-top:32px">
+                        <h3>🎉 和你背景相似的同学，已拿到Offer</h3>
+                        <div id="cases"></div>
+                    </div>
+                    
+                    <!-- CTA -->
+                    <div class="cta-box">
+                        <h4>📱 截图报告，找顾问聊聊</h4>
+                        <p>每个人的问题不同，解决方案也不同<br>顾问看完报告，能给你更具体的建议</p>
+                        <div class="cta-steps">
+                            <div class="cta-step"><div class="cta-step-num">1</div><span>长按保存报告</span></div>
+                            <div class="cta-step"><div class="cta-step-num">2</div><span>添加职业规划顾问</span></div>
+                            <div class="cta-step"><div class="cta-step-num">3</div><span>发送截图获取建议</span></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="report-footer">
+                    <div class="logo" style="margin-bottom:8px;font-size:14px">HIGHMARK CAREER</div>
+                    <p>报告时间：<span id="rTime"></span></p>
+                </div>
+            </div>
+            
+            <div class="download-btn">
+                <button class="btn btn-primary" onclick="saveImg()">📸 保存报告图片</button>
+                <button class="btn btn-ghost" onclick="restart()">重新测评</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script>
+        let data = {identity:'',region:'',industry:'',job:'',timeline:'',exp:'',prep:[],pain:[]};
+        
+        // 普通背景案例库
+        const caseLib = {
+            '互联网': [
+                {name:'小林',bg:'普通211本科',major:'工商管理',before:'只有1段小公司实习',after:'美团运营岗',point:'简历重写后突出了数据分析能力，3周拿到面试'},
+                {name:'阿杰',bg:'双非本科',major:'计算机',before:'0大厂实习',after:'字节跳动测试开发',point:'补了2个月项目经历，简历通过率从5%提升到40%'},
+                {name:'小美',bg:'普通一本',major:'新闻学',before:'只做过校园记者',after:'小红书内容运营',point:'把校园经历重新包装，学会了用运营思维讲故事'}
+            ],
+            '传媒': [
+                {name:'小雨',bg:'普通一本',major:'广告学',before:'无正式实习',after:'蓝标策划岗',point:'做了3个模拟提案作为作品集，面试直接用上了'},
+                {name:'阿文',bg:'二本',major:'汉语言',before:'只有公众号经历',after:'网易内容编辑',point:'学会了把阅读量转化为简历上的数据指标'}
+            ],
+            '金融': [
+                {name:'小陈',bg:'财经类211',major:'金融学',before:'只有银行柜员实习',after:'中小券商研究所',point:'补了2份行业研报，展示了研究能力'},
+                {name:'阿强',bg:'普通一本',major:'会计',before:'0金融实习',after:'期货公司投研',point:'考了证券从业，简历才过了第一关'}
+            ],
+            '咨询': [
+                {name:'小周',bg:'985本科',major:'数学',before:'0咨询经历',after:'精品咨询公司',point:'练了30个Case，面试终于不紧张了'},
+                {name:'阿琳',bg:'海归硕士',major:'管理学',before:'只有快消实习',after:'埃森哲咨询',point:'学会了用结构化方式讲经历，面试表现大幅提升'}
+            ],
+            '快消': [
+                {name:'小张',bg:'普通211',major:'市场营销',before:'只有电商客服经历',after:'联合利华MT',point:'把客服经历包装成用户洞察，群面表现很突出'},
+                {name:'阿莉',bg:'双非本科',major:'国际贸易',before:'无相关实习',after:'玛氏销售管培',point:'提前准备了宝洁八大问，回答比别人有深度'}
+            ],
+            '国央企': [
+                {name:'小王',bg:'普通211',major:'电气工程',before:'只有课程设计',after:'国家电网',point:'行测从55分提到70分，笔试终于过了'},
+                {name:'阿华',bg:'一本',major:'土木工程',before:'只有工地实习',after:'中建三局',point:'简历突出了项目经历中的管理能力'}
+            ],
+            '四大': [
+                {name:'小李',bg:'财经类一本',major:'会计学',before:'只有小所实习',after:'德勤审计',point:'提前准备了英语面试，比大多数人流利'},
+                {name:'阿敏',bg:'普通211',major:'财务管理',before:'0四大实习',after:'毕马威税务',point:'暑期实习转正，关键是实习期表现'}
+            ],
+            '新能源': [
+                {name:'小赵',bg:'普通211',major:'材料科学',before:'只有实验室经历',after:'宁德时代工艺工程师',point:'把论文转化成了企业能听懂的语言'},
+                {name:'阿鹏',bg:'双非硕士',major:'机械工程',before:'只有传统制造业实习',after:'比亚迪研发',point:'补了新能源行业知识，面试聊得很深'}
+            ]
+        };
+        
+        const defaultCases = [
+            {name:'小林',bg:'普通本科',major:'管理类',before:'1段小公司实习',after:'知名企业offer',point:'简历重写后，面试邀请翻了3倍'},
+            {name:'小美',bg:'双非背景',major:'文科专业',before:'无相关实习',after:'心仪岗位offer',point:'学会了讲故事，面试通过率大幅提升'}
+        ];
+        
+        function go(n){
+            document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+            document.getElementById(n==='Loading'?'sLoading':'s'+n).classList.add('active');
+            window.scrollTo({top:0,behavior:'smooth'});
+        }
+        
+        function sel(el,field,val){
+            el.parentElement.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+            el.classList.add('selected');
+            data[field]=val;
+        }
+        
+        function toggle(el,val){
+            el.classList.toggle('selected');
+            const field=el.parentElement.id==='prep'?'prep':'pain';
+            if(el.classList.contains('selected')) data[field].push(val);
+            else data[field]=data[field].filter(v=>v!==val);
+        }
+        
+        function next(step){
+            if(step===1){
+                data.identity=document.getElementById('identity').value;
+                data.region=document.getElementById('region').value;
+                data.industry=document.getElementById('industry').value;
+                data.job=document.getElementById('job').value;
+                if(!data.identity||!data.region||!data.industry||!data.job){alert('请完成所有选择');return;}
+            }
+            if(step===2&&!data.timeline){alert('请选择时间');return;}
+            if(step===3&&!data.exp){alert('请选择经历');return;}
+            if(step===5&&data.pain.length===0){alert('请至少选择一个困惑');return;}
+            go(step+1);
+        }
+        
+        function genReport(){
+            data.resume=document.getElementById('resume').value;
+            go('Loading');
+            const steps=['解析信息...','评估背景...','诊断问题...','生成建议...'];
+            let i=0;
+            const iv=setInterval(()=>{
+                document.getElementById('loadText').textContent=steps[i++]||'完成';
+                if(i>steps.length){clearInterval(iv);showReport();}
+            },500);
+        }
+        
+        function showReport(){
+            let scores={edu:70,exp:50,match:55,resume:45,interview:40,time:65};
+            
+            if(data.identity.includes('海外'))scores.edu=80;
+            else if(data.identity.includes('硕士'))scores.edu=75;
+            
+            const expMap={'无实习':20,'基础实习':40,'相关实习':60,'优质实习':80,'顶级实习':95};
+            scores.exp=expMap[data.exp]||50;
+            scores.match=data.industry==='不确定'||data.job==='不确定'?35:65;
+            if(data.prep.includes('简历优化'))scores.resume+=15;
+            if(data.resume.length>100)scores.resume+=10;
+            if(data.prep.includes('行为面试'))scores.interview+=15;
+            if(data.prep.includes('专业面试'))scores.interview+=15;
+            const timeMap={'3个月内':35,'3-6个月':55,'6-12个月':80,'1年以上':90};
+            scores.time=timeMap[data.timeline]||60;
+            
+            Object.keys(scores).forEach(k=>scores[k]=Math.min(100,Math.max(0,scores[k])));
+            const total=Math.round(scores.edu*0.15+scores.exp*0.25+scores.match*0.15+scores.resume*0.2+scores.interview*0.15+scores.time*0.1);
+            
+            document.getElementById('rScore').textContent=total;
+            document.getElementById('rLevel').textContent=total>=75?'较强竞争力':total>=55?'中等竞争力':'竞争力不足';
+            document.getElementById('rSummary').textContent=total>=75?'基础不错，但细节决定成败':total>=55?'有机会，但短板很明显':'需要系统提升，否则很难突围';
+            
+            const metrics=document.querySelectorAll('.metric');
+            const scoreArr=[scores.edu,scores.exp,scores.match,scores.resume,scores.interview,scores.time];
+            metrics.forEach((m,i)=>{
+                const s=scoreArr[i];
+                const fill=m.querySelector('.metric-fill');
+                fill.style.width=s+'%';
+                fill.className='metric-fill '+(s>=70?'high':s>=50?'mid':'low');
+                m.querySelector('.metric-score').textContent=s;
+            });
+            
+            // 犀利点评
+            let verdicts=[];
+            
+            // 简历问题
+            if(scores.resume<50){
+                verdicts.push({
+                    type:'critical',
+                    title:'🚨 简历是你最大的黑洞',
+                    content:`说实话，你现在的简历投出去，HR可能3秒就划走了。<br><br>问题出在哪？大概率是：经历描述像流水账，没有数据支撑，看不出你做成了什么。HR每天看几百份简历，你的凭什么让人多看两眼？<br><br><strong>预估简历通过率：${Math.round(scores.resume/3)}%左右</strong>，意味着投100份可能只有${Math.round(scores.resume/3)}个面试机会。`
+                });
+            }
+            
+            // 实习问题
+            if(scores.exp<50){
+                verdicts.push({
+                    type:'warning',
+                    title:'⚠️ 实习经历是硬伤',
+                    content:`${data.exp==='无实习'?'没有实习经历，这在校招市场上是很吃亏的。':'你的实习和目标岗位关联度不高，HR会质疑你为什么要转方向。'}<br><br>现实是：同样的岗位，有对口实习的人永远排在你前面。你需要想办法补上这块短板——要么找实习，要么做含金量高的项目，否则简历关都难过。`
+                });
+            }
+            
+            // 方向问题
+            if(data.pain.includes('方向迷茫')||data.industry==='不确定'){
+                verdicts.push({
+                    type:'warning',
+                    title:'⚠️ 最大的浪费是方向错误',
+                    content:`你现在连要去哪都没想清楚，准备工作怎么可能做到位？<br><br>很多人觉得"先投着看"，结果简历改了十几版，每个行业都不深入，最后哪个都没拿到。<br><br>求职第一步不是改简历，是想清楚：你要什么、你能做什么、市场需要什么，三者的交集在哪里。`
+                });
+            }
+            
+            // 时间问题
+            if(scores.time<50){
+                verdicts.push({
+                    type:'critical',
+                    title:'🚨 时间不等人',
+                    content:`你说${data.timeline}要入职，但你现在的准备程度，说实话很悬。<br><br>招聘是有窗口期的，错过了就是错过了。春招、秋招、提前批，每个时间节点竞争程度都不一样。<br><br>建议你现在就行动，别等"准备好了"再投——你永远不会觉得自己准备好了。`
+                });
+            }
+            
+            // 面试问题
+            if(data.pain.includes('面试挂掉')){
+                verdicts.push({
+                    type:'warning',
+                    title:'⚠️ 面试挂，往往不是能力问题',
+                    content:`面试总挂的人，90%不是因为能力不行，而是不会表达。<br><br>你可能经历很丰富，但讲出来乱七八糟，面试官抓不住重点；或者太紧张，明明会的问题也答不好。<br><br>面试是可以练的。找人模拟、录像复盘、反复打磨，比你一个人闷头准备有用10倍。`
+                });
+            }
+            
+            // 信息差问题
+            if(data.pain.includes('缺少机会')){
+                verdicts.push({
+                    type:'warning',
+                    title:'⚠️ 你可能在信息差的坑里',
+                    content:`很多好机会，根本不会出现在公开招聘网站上。<br><br>头部公司的岗位，往往内推就招满了；一些隐藏的好机会，只有圈内人才知道。你如果只会海投，效率会很低。<br><br>求职也是一场信息战。你需要想办法进入目标行业的圈子，而不是一个人闷头投简历。`
+                });
+            }
+            
+            // 默认建议
+            if(verdicts.length<2){
+                verdicts.push({
+                    type:'tip',
+                    title:'💡 你现在最该做的一件事',
+                    content:`基于你的情况，我建议你优先解决<strong>${scores.resume<scores.interview?'简历':'面试'}</strong>问题。<br><br>原因很简单：${scores.resume<scores.interview?'简历不过，连面试机会都没有，其他准备都白搭。':'你能拿到面试说明简历还行，但转化率低说明面试表现有问题，这是当前最值得投入的环节。'}<br><br>求职就像打仗，要集中火力攻一个点，而不是到处撒网。`
+                });
+            }
+            
+            document.getElementById('verdicts').innerHTML=verdicts.map(v=>`
+                <div class="verdict ${v.type}">
+                    <h4>${v.title}</h4>
+                    <p>${v.content}</p>
+                </div>
+            `).join('');
+            
+            // 行业洞察
+            const insights={
+                '互联网':'2024年互联网招的人少了，但不是没机会。产品、运营还是刚需，只是门槛变高了。大厂更看重实习经历的含金量，1段大厂实习>3段小公司。春招提前批是弯道超车的机会，很多人不知道或者没准备好。',
+                '传媒':'传媒行业永远缺会做内容的人，但"会做"的标准变了。现在不光要会写，还要懂数据、懂投放、懂用户。作品集比学历重要，没有作品基本没戏。建议你现在就开始积累作品，哪怕是个人项目也行。',
+                '金融':'金融门槛���，这是事实。但很多人卡在第一步：简历不会写、研报不会做。其实中小券商、期货公司的机会比想象中多，只是大家都盯着头部。建议你先进圈子，再往上跳。',
+                '咨询':'咨询招人最看重两点：结构化思维和Case能力。学历是门槛，但进了门槛之后，Case面才是决胜局。建议你至少练40-50个Case，才能保证面试不紧张。',
+                '快消':'快消校招体系成熟，网申-笔试-群面-终面，每一关都有套路。很多人死在群面，因为不知道怎么表现。"宝洁八大问"不是背答案，是要有自己的故事。',
+                '国央企':'国央企最看重两点：学历和笔试。行测不过线，后面都免谈。很多人准备不充分，行测60分以下直接淘汰。建议你现在就开始刷题，至少要到70分以上才稳。',
+                '四大':'四大招聘体系稳定，暑期实习转正是主渠道。英语面试是很多人的坎，建议提前准备。实习期表现比面试更重要，因为要跟你共事的人都在观察你。',
+                '新能源':'新能源是增量市场，机会确实多。但头部企业（宁德时代、比亚迪）竞争也很激烈。技术岗看项目经验，非技术岗看行业理解。建议你多了解行业动态，面试时能聊出深度。'
+            };
+            document.getElementById('indName').textContent=data.industry;
+            document.getElementById('indInsight').textContent=insights[data.industry]||'每个行业都有自己的游戏规则。你首先要做的是搞清楚规则，而不是盲目准备。建议你找这个行业的人聊聊，了解真实的招聘逻辑。';
+            
+            // 相似案例
+            let cases = caseLib[data.industry] || defaultCases;
+            cases = cases.slice(0, 2);
+            document.getElementById('cases').innerHTML = cases.map(c => `
+                <div class="case-card">
+                    <div class="case-header">
+                        <div class="case-info">
+                            <div class="case-avatar">${c.name[0]}</div>
+                            <div class="case-name">${c.name}<span>${c.bg} · ${c.major}</span></div>
+                        </div>
+                        <div class="case-tag">已上岸</div>
+                    </div>
+                    <div class="case-body"><strong>起点：</strong>${c.before}<br><strong>关键转折：</strong>${c.point}</div>
+                    <div class="case-result">✅ 最终拿到：${c.after}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('rTime').textContent=new Date().toLocaleString('zh-CN');
+            go(7);
+        }
+        
+        function restart(){
+            data={identity:'',region:'',industry:'',job:'',timeline:'',exp:'',prep:[],pain:[]};
+            document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+            document.querySelectorAll('select').forEach(s=>s.value='');
+            document.getElementById('resume').value='';
+            go(0);
+        }
+        
+        async function saveImg(){
+            try{
+                const canvas=await html2canvas(document.getElementById('report'),{scale:2,backgroundColor:'#0a0a0a'});
+                const link=document.createElement('a');
+                link.download='求职竞争力报告.png';
+                link.href=canvas.toDataURL();
+                link.click();
+            }catch(e){alert('保存失败，请截图保存');}
+        }
+    </script>
+</body>
+</html>
